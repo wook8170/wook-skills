@@ -68,6 +68,40 @@
 3. 과제를 푼 뒤, 바꿔야 했던 규칙이 몇 곳에 있었는지, 그 규칙의 테스트를 몇 줄 고쳤는지 센다.
 4. 위 표의 통과 조건과 견준다. 하나라도 넘으면 파일 경계 · 규칙 위치를 다시 잡고 같은 과제로 다시 점검한다.
 
+## 8. 줄 쓰기 — 한 줄에 한 문장
+
+줄을 합치면 코드는 짧아 보이지만, 읽는 사람은 한 줄에서 여러 일을 가려내야 한다. 리뷰에서도 어느 부분이 바뀌었는지 보이지 않는다.
+
+- 한 줄에는 문장 하나만 쓴다. `if (…) { a(); b(); return }` 는 여러 줄로 쓴다. `if (!open) return` 처럼 문장이 하나면 한 줄에 둔다.
+- 한 줄은 들여쓰기를 넣어 120자 이하로 둔다. 화면 문구 같은 문자열과 주석, import 줄은 세지 않는다.
+- 세 단계 이상 이어 부르고 화살표 함수가 둘 이상이면 점마다 줄을 바꾼다. 단계마다 뜻이 다르면 중간 결과에 이름을 붙인다.
+- 삼항은 겹치지 않는다. 경우가 셋 이상이면 `if` 나 이름 있는 함수, 표(객체)로 쓴다.
+- 뜻을 알 수 없는 값(`null, 0, true, 'MA'`)이 넷 이상 이어지는 호출은 이름 있는 칸을 가진 객체로 넘긴다.
+- 함수 줄 수 상한을 맞추려고 줄을 합치지 않는다. 넘으면 함수를 나눈다.
+- 테스트 자료도 같다. 표 모양 자료는 한 줄에 한 행을 두고, 행을 만드는 함수의 인자는 이름으로 넘긴다.
+
+고치기 전:
+
+```ts
+if (!open) { setDraft(null); setError(null); setList(null); return }
+const top = [...all].filter((f) => f.errors > 0).sort((a, b) => b.errors - a.errors).slice(0, 5).map((f) => ({ path: f.path, errors: f.errors }))
+```
+
+고친 후:
+
+```ts
+if (!open) {
+  resetForm()
+  return
+}
+
+const filesWithErrors = all.filter((file) => file.errors > 0)
+const mostErrorsFirst = filesWithErrors.sort((left, right) => right.errors - left.errors)
+const top = mostErrorsFirst
+  .slice(0, 5)
+  .map((file) => ({ path: file.path, errors: file.errors }))
+```
+
 ## 고치기 전 · 후 예시
 
 ### 예 1. 긴 판정 함수를 규칙 함수로 나누기
